@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zahlensysteme üben</title>
+  <style>
+    :root {
+      --ink: #18233b;
+      --muted: #5d6b82;
+      --blue: #3157d5;
+      --blue-dark: #2444b2;
+      --pale: #f3f6ff;
+      --line: #dce3f1;
+      --green: #167448;
+      --red: #b42336;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background: linear-gradient(135deg, #edf2ff 0%, #f8faff 55%, #eef8f4 100%);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    main { max-width: 800px; margin: 0 auto; }
+    .topline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: .85rem;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 8px 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    .intro { margin: 0 0 24px; max-width: 650px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      margin: 16px 0;
+      box-shadow: 0 12px 32px rgba(32, 52, 100, .07);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label { display: block; margin-bottom: 7px; font-weight: 700; }
+    select, input {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #cbd5e5;
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      padding: 10px 12px;
+      font: inherit;
+    }
+    input {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 1.05rem;
+    }
+    select:focus, input:focus, button:focus-visible {
+      outline: 3px solid #b8c7ff;
+      outline-offset: 2px;
+    }
+    .taskline {
+      margin: 18px 0 20px;
+      padding: 15px 17px;
+      border-radius: 12px;
+      background: var(--pale);
+      font-size: 1.08rem;
+    }
+    .taskline strong { color: var(--blue-dark); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 750;
+    }
+    .primary { color: white; background: var(--blue); }
+    .primary:hover { background: var(--blue-dark); }
+    .secondary { color: var(--blue-dark); background: #e9efff; }
+    .secondary:hover { background: #dce6ff; }
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .status.show { display: block; }
+    .status.good { color: var(--green); background: #eaf8f0; }
+    .status.bad { color: var(--red); background: #fff0f1; }
+    .status.neutral { color: #354767; background: #f1f4f9; }
+    #solution { display: none; }
+    #solution.visible { display: block; }
+    #solution h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    #steps { margin: 0; padding-left: 24px; }
+    #steps li {
+      margin: 8px 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f7f9fd;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    #steps li strong { color: var(--blue-dark); }
+    .answer {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #eaf8f0;
+      color: #125d39;
+      font: 750 1.1rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .hint { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+    .footnote { color: var(--muted); font-size: .9rem; margin: 16px 4px 0; }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .card { padding: 18px; }
+      .actions button { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topline">🔢 Interaktiv üben</div>
+  <h1>Zahlensysteme</h1>
+  <p class="intro">Wandle ganze Zahlen zwischen Dezimal-, Dual-, Oktal- und Hexadezimalsystem um. Prüfe deine Antwort und blende bei Bedarf den Lösungsweg ein.</p>
+
+  <section class="card" aria-label="Umwandlungsaufgabe">
+    <div class="grid">
+      <div>
+        <label for="fromBase">Ausgangssystem</label>
+        <select id="fromBase">
+          <option value="10">Dezimalsystem (Basis 10)</option>
+          <option value="2">Dualsystem (Basis 2)</option>
+          <option value="8">Oktalsystem (Basis 8)</option>
+          <option value="16">Hexadezimalsystem (Basis 16)</option>
+        </select>
+      </div>
+      <div>
+        <label for="toBase">Zielsystem</label>
+        <select id="toBase">
+          <option value="2">Dualsystem (Basis 2)</option>
+          <option value="8">Oktalsystem (Basis 8)</option>
+          <option value="16">Hexadezimalsystem (Basis 16)</option>
+          <option value="10">Dezimalsystem (Basis 10)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="taskline" id="taskText">Gib eine Zahl ein oder erstelle eine neue Aufgabe.</div>
+
+    <div class="grid">
+      <div>
+        <label for="numberInput">Zahl im Ausgangssystem</label>
+        <input id="numberInput" type="text" inputmode="text" autocomplete="off" placeholder="z. B. 42, 101010 oder 2A" aria-describedby="inputHint">
+        <p class="hint" id="inputHint">Bei Hexadezimalzahlen sind A–F erlaubt. Groß- und Kleinschreibung werden akzeptiert.</p>
+      </div>
+      <div>
+        <label for="answerInput">Deine Antwort im Zielsystem</label>
+        <input id="answerInput" type="text" inputmode="text" autocomplete="off" placeholder="Antwort eingeben">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="checkBtn">Prüfen</button>
+      <button class="secondary" id="newBtn">Neue Aufgabe</button>
+      <button class="secondary" id="solutionBtn">Lösungsweg anzeigen</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="solution" aria-live="polite">
+    <h2>Lösungsweg</h2>
+    <ol id="steps"></ol>
+    <div class="answer" id="finalAnswer"></div>
+  </section>
+
+  <p class="footnote">Tipp: Bei der Umwandlung aus dem Dezimalsystem werden die Reste wiederholt durch die Zielbasis gebildet. Bei der Rückumwandlung helfen Stellenwerte und Potenzen der Basis.</p>
+</main>
+
+<script>
+(() => {
+  const fromEl = document.getElementById("fromBase");
+  const toEl = document.getElementById("toBase");
+  const numberEl = document.getElementById("numberInput");
+  const answerEl = document.getElementById("answerInput");
+  const taskEl = document.getElementById("taskText");
+  const statusEl = document.getElementById("status");
+  const solutionEl = document.getElementById("solution");
+  const stepsEl = document.getElementById("steps");
+  const finalEl = document.getElementById("finalAnswer");
+
+  const names = {
+    2: "Dualsystem",
+    8: "Oktalsystem",
+    10: "Dezimalsystem",
+    16: "Hexadezimalsystem"
+  };
+  const digitChars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  function parseBaseInteger(text, base) {
+    let s = text.trim().toUpperCase();
+    if (!s) throw new Error("Bitte gib zuerst eine Zahl ein.");
+
+    let sign = 1n;
+    if (s[0] === "-" || s[0] === "+") {
+      if (s[0] === "-") sign = -1n;
+      s = s.slice(1);
+    }
+    if (!s) throw new Error("Nach dem Vorzeichen fehlt die Zahl.");
+
+    let value = 0n;
+    for (const ch of s) {
+      const digit = digitChars.indexOf(ch);
+      if (digit < 0 || digit >= base) {
+        throw new Error(`„${ch}“ ist keine gültige Ziffer im ${names[base]} (Basis ${base}).`);
+      }
+      value = value * BigInt(base) + BigInt(digit);
+    }
+    return sign * value;
+  }
+
+  function formatBase(value, base) {
+    const sign = value < 0n ? "-" : "";
+    const magnitude = value < 0n ? -value : value;
+    return sign + magnitude.toString(base).toUpperCase();
+  }
+
+  function showStatus(message, kind) {
+    statusEl.textContent = message;
+    statusEl.className = `status show ${kind}`;
+  }
+
+  function addSolutionLine(text, remainder = null) {
+    const li = document.createElement("li");
+    li.append(document.createTextNode(text));
+
+    if (remainder !== null) {
+      li.append(document.createTextNode(" "));
+      const boldRemainder = document.createElement("strong");
+      boldRemainder.textContent = String(remainder);
+      li.append(boldRemainder);
+    }
+
+    stepsEl.append(li);
+  }
+
+  function readValue() {
+    return parseBaseInteger(numberEl.value, Number(fromEl.value));
+  }
+
+  function createSolution() {
+    const from = Number(fromEl.value);
+    const to = Number(toEl.value);
+    const value = readValue();
+    const answer = formatBase(value, to);
+    const abs = value < 0n ? -value : value;
+    const isNegative = value < 0n;
+
+    stepsEl.replaceChildren();
+
+    if (from === to) {
+      addSolutionLine(`Ausgangs- und Zielsystem sind beide das ${names[from]}. Die Ziffern bleiben unverändert.`);
+    } else {
+      if (from !== 10) {
+        const digits = numberEl.value.trim().replace(/^[+-]/, "").toUpperCase().split("");
+        let sum = 0n;
+
+        digits.forEach((ch, i) => {
+          const digit = BigInt(digitChars.indexOf(ch));
+          const power = BigInt(digits.length - 1 - i);
+          const part = digit * (BigInt(from) ** power);
+          sum += part;
+          addSolutionLine(`${ch} · ${from}^${power} = ${part}`);
+        });
+
+        addSolutionLine(`Summe im Dezimalsystem: ${sum}`);
+      } else {
+        addSolutionLine(`Die Zahl liegt bereits im Dezimalsystem: ${abs}`);
+      }
+
+      if (to === 10) {
+        addSolutionLine("Das Dezimalsystem ist das Zielsystem; die Dezimalzahl wird direkt übernommen.");
+      } else if (abs === 0n) {
+        addSolutionLine("0 bleibt in jedem Zahlensystem 0.");
+      } else {
+        let n = abs;
+
+        while (n > 0n) {
+          const quotient = n / BigInt(to);
+          const remainder = n % BigInt(to);
+
+          const li = document.createElement("li");
+          li.append(document.createTextNode(`${n} ÷ ${to} = ${quotient} Rest `));
+
+          const boldRemainder = document.createElement("strong");
+          boldRemainder.textContent = digitChars[Number(remainder)];
+          li.append(boldRemainder);
+          stepsEl.append(li);
+
+          n = quotient;
+        }
+
+        addSolutionLine(`Die Reste von unten nach oben lesen: ${answer} (Basis ${to})`);
+      }
+
+      if (isNegative) {
+        addSolutionLine("Das Ergebnis ist negativ; das Minuszeichen bleibt erhalten.");
+      }
+    }
+
+    finalEl.textContent = `Ergebnis: ${answer} (Basis ${to})`;
+    solutionEl.classList.add("visible");
+    return answer;
+  }
+
+  document.getElementById("checkBtn").addEventListener("click", () => {
+    try {
+      const expected = formatBase(readValue(), Number(toEl.value));
+      const given = answerEl.value.trim().toUpperCase().replace(/^\+/, "");
+
+      if (!given) {
+        showStatus("Trage deine Antwort ein, bevor du prüfst.", "neutral");
+        return;
+      }
+
+      if (given === expected) {
+        showStatus("Richtig! Sehr gut umgerechnet.", "good");
+      } else {
+        showStatus("Noch nicht richtig. Prüfe deine Stellenwerte oder Teilungsreste – oder lass dir den Lösungsweg anzeigen.", "bad");
+      }
+    } catch (error) {
+      showStatus(error.message, "bad");
+    }
+  });
+
+  document.getElementById("solutionBtn").addEventListener("click", () => {
+    try {
+      const answer = createSolution();
+      showStatus(`Der Lösungsweg ist eingeblendet. Ergebnis: ${answer}`, "neutral");
+    } catch (error) {
+      solutionEl.classList.remove("visible");
+      showStatus(error.message, "bad");
+    }
+  });
+
+  document.getElementById("newBtn").addEventListener("click", () => {
+    const from = Number(fromEl.value);
+    const to = Number(toEl.value);
+    const max = from === 2 ? 255 : 4095;
+    const value = BigInt(Math.floor(Math.random() * max) + 1);
+
+    numberEl.value = formatBase(value, from);
+    answerEl.value = "";
+    solutionEl.classList.remove("visible");
+    statusEl.classList.remove("show");
+    taskEl.innerHTML = `Wandle <strong>${numberEl.value}</strong> aus dem ${names[from]} ins ${names[to]} um.`;
+    answerEl.focus();
+  });
+
+  [fromEl, toEl].forEach(el => el.addEventListener("change", () => {
+    solutionEl.classList.remove("visible");
+    statusEl.classList.remove("show");
+    answerEl.value = "";
+
+    if (numberEl.value.trim()) {
+      taskEl.textContent = `Wandle die eingegebene Zahl aus dem ${names[Number(fromEl.value)]} ins ${names[Number(toEl.value)]} um.`;
+    } else {
+      taskEl.textContent = "Gib eine Zahl ein oder erstelle eine neue Aufgabe.";
+    }
+  }));
+
+  numberEl.addEventListener("input", () => {
+    solutionEl.classList.remove("visible");
+    statusEl.classList.remove("show");
+
+    if (numberEl.value.trim()) {
+      taskEl.textContent = `Wandle die eingegebene Zahl aus dem ${names[Number(fromEl.value)]} ins ${names[Number(toEl.value)]} um.`;
+    } else {
+      taskEl.textContent = "Gib eine Zahl ein oder erstelle eine neue Aufgabe.";
+    }
+  });
+
+  answerEl.addEventListener("keydown", event => {
+    if (event.key === "Enter") document.getElementById("checkBtn").click();
+  });
+})();
+</script>
+</body>
+</html>
